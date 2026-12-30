@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy & Terms</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1a1a1a; }
+        h1 { font-size: 1.6em; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+        h2 { font-size: 1.15em; margin-top: 28px; }
+        .app-name { color: #007aff; font-weight: bold; }
+        .meta { color: #888; font-size: 0.9em; }
+        nav { margin: 16px 0; }
+        nav a { margin-right: 16px; color: #007aff; text-decoration: none; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #1a1a1a; color: #eee; }
+            h1 { border-color: #444; }
+            .meta { color: #aaa; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="?page=privacy" id="nav-privacy">Privacy Policy</a>
+        <a href="?page=terms" id="nav-terms">Terms of Use</a>
+    </nav>
+    <div id="content"></div>
+    <script>
+        // 游戏类法务页模板：所有游戏共用，通过 ?app=名字 选择注册条目
+        // 用法：?app=Snapmon&page=privacy  /  ?app=Snapmon&page=terms
+        // 新游戏上线时：在 GAMES 对象里加一条即可
+
+        const params  = new URLSearchParams(location.search);
+        const appName = params.get("app") || "this game";
+        const page    = params.get("page") || "privacy";
+
+        document.title = appName + " — " + (page === "terms" ? "Terms of Use" : "Privacy Policy");
+        document.getElementById("nav-" + page).style.fontWeight = "bold";
+
+        const A = `<span class="app-name">${appName}</span>`;
+
+        // ─────────────────────────────────────────────
+        // 游戏注册表：每个游戏的差异内容都在这里
+        // ─────────────────────────────────────────────
+        const GAMES = {
+            "Snapmon": {
+                updated: "December 2026",
+                summary: `runs entirely on your device. Photos you take are processed on-device to create characters and are never uploaded, never sent to any server, and never seen by us.`,
+                stores: `
+                    <li>Game progress (characters, coins, badges, records) is saved on your device and may sync via your own iCloud account.</li>
+                    <li>Photos you take are processed on-device to create characters and are never uploaded.</li>
+                    <li>If you sign in to Game Center, scores and achievements are submitted to Apple's Game Center service.</li>
+                    <li>This data is held by Apple under Apple's own privacy policy and is never accessible to us.</li>`,
+                notDo: `<li>No account required. Game Center sign-in is optional.</li>`,
+                privacyPurchases: `<p>The game is currently free with no in-app purchases. Challenge tickets granted in-game have no monetary value.</p>`,
+                termsPurchases:  `<p>The game is free with no in-app purchases. Challenge tickets granted in-game have no monetary value and cannot be purchased, transferred, or refunded.</p>`,
+                termsStorage:    `You keep all rights to your content. The game claims no ownership. Game data is stored on your device and, if enabled, in your own iCloud account.`,
+                extras: `<h2>Challenge tickets</h2>
+                    <p>Challenge tickets are free in-game items earned through play. They have no monetary value, cannot be purchased, and are not refundable. Ticket consumption on a failed challenge is part of the game rules.</p>`
+            }
+        };
+
+        // 没注册的游戏名 → 退回保守的通用游戏描述
+        const cfg = GAMES[appName] || {
+            updated: "December 2026",
+            summary: `runs entirely on your device. Your content is never uploaded, never sent to any server, and never seen by us.`,
+            stores:    `<li>Game progress is saved on your device and may sync via your own iCloud account.</li>
+                        <li>If you sign in to Game Center, scores and achievements are submitted to Apple's Game Center service.</li>`,
+            notDo:     `<li>No account required. Game Center sign-in is optional.</li>`,
+            privacyPurchases: `<p>Any purchases are handled entirely by Apple through the App Store. We never see your payment details.</p>`,
+            termsPurchases:  `<p>Purchases are processed by Apple and can be restored with your Apple ID.</p>`,
+            termsStorage:     `You keep all rights to your content. The game claims no ownership.`,
+            extras: null
+        };
+
+        // ─────────────────────────────────────────────
+        // 两个页面模板
+        // ─────────────────────────────────────────────
+        const privacy = `
+            <h1>Privacy Policy — ${A}</h1>
+            <p class="meta">Last updated: ${cfg.updated}</p>
+
+            <h2>1. The short version</h2>
+            <p>${A} ${cfg.summary}</p>
+
+            <h2>2. What the game stores</h2>
+            <ul>${cfg.stores}</ul>
+
+            <h2>3. What the game does NOT do</h2>
+            <ul>
+                ${cfg.notDo}
+                <li>No analytics or tracking SDKs.</li>
+                <li>No advertising.</li>
+                <li>No upload of user content of any kind.</li>
+            </ul>
+
+            <h2>4. Purchases</h2>
+            ${cfg.privacyPurchases}
+
+            <h2>5. Children</h2>
+            <p>The game does not collect any data from any user, including children.</p>
+
+            <h2>6. Changes</h2>
+            <p>If this policy changes, the new version will appear here with an updated date.</p>
+
+            <p>Contact: <a href="mailto:malantou-tech@qq.com">malantou-tech@qq.com</a></p>
+        `;
+
+        const terms = `
+            <h1>Terms of Use — ${A}</h1>
+            <p class="meta">Last updated: ${cfg.updated}</p>
+
+            <h2>1. The game</h2>
+            <p>${A} is provided "as is" without warranties of any kind.</p>
+
+            <h2>2. Your content</h2>
+            <p>${cfg.termsStorage}</p>
+
+            <h2>3. Purchases</h2>
+            ${cfg.termsPurchases}
+
+            ${cfg.extras || ""}
+
+            <h2>4. Acceptable use</h2>
+            <p>Only use content (including photos) you have the right to use. You are responsible for the content you include.</p>
+
+            <h2>5. Liability</h2>
+            <p>The game is not liable for data loss (keep your own backups) or for how exported content is used.</p>
+
+            <p>Contact: <a href="mailto:malantou-tech@qq.com">malantou-tech@qq.com</a></p>
+        `;
+
+        document.getElementById("content").innerHTML = page === "terms" ? terms : privacy;
+    </script>
+</body>
+</html>
