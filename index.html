@@ -29,9 +29,12 @@
         // 游戏类法务页模板：所有游戏共用，通过 ?app=名字 选择注册条目
         // 用法：?app=Snapmon&page=privacy  /  ?app=Snapmon&page=terms
         // 新游戏上线时：在 GAMES 对象里加一条即可
+        // 注意：不传 ?app= 时默认显示 DEFAULT_GAME（方案 A）
+
+        const DEFAULT_GAME = "Snapmon";   // 不带参数访问时的默认游戏
 
         const params  = new URLSearchParams(location.search);
-        const appName = params.get("app") || "this game";
+        const appName = params.get("app") || DEFAULT_GAME;
         const page    = params.get("page") || "privacy";
 
         // ─────────────────────────────────────────────
@@ -56,8 +59,8 @@
             }
         };
 
-        // 注册了的用全称，没注册的退回通用描述
-        const cfg        = GAMES[appName] || {
+        // 注册了的游戏用注册条目；传了未注册的 ?app=名字 时退回通用保守描述
+        const cfg = GAMES[appName] || {
             title: appName,
             updated: "December 2026",
             summary: `runs entirely on your device. Your content is never uploaded, never sent to any server, and never seen by us.`,
