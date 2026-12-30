@@ -34,16 +34,12 @@
         const appName = params.get("app") || "this game";
         const page    = params.get("page") || "privacy";
 
-        document.title = appName + " — " + (page === "terms" ? "Terms of Use" : "Privacy Policy");
-        document.getElementById("nav-" + page).style.fontWeight = "bold";
-
-        const A = `<span class="app-name">${appName}</span>`;
-
         // ─────────────────────────────────────────────
         // 游戏注册表：每个游戏的差异内容都在这里
         // ─────────────────────────────────────────────
         const GAMES = {
             "Snapmon": {
+                title: "Snapmon - Snap & Whack",   // 正式展示名，须与 App Store Connect 一致
                 updated: "December 2026",
                 summary: `runs entirely on your device. Photos you take are processed on-device to create characters and are never uploaded, never sent to any server, and never seen by us.`,
                 stores: `
@@ -60,8 +56,9 @@
             }
         };
 
-        // 没注册的游戏名 → 退回保守的通用游戏描述
-        const cfg = GAMES[appName] || {
+        // 注册了的用全称，没注册的退回通用描述
+        const cfg        = GAMES[appName] || {
+            title: appName,
             updated: "December 2026",
             summary: `runs entirely on your device. Your content is never uploaded, never sent to any server, and never seen by us.`,
             stores:    `<li>Game progress is saved on your device and may sync via your own iCloud account.</li>
@@ -72,6 +69,12 @@
             termsStorage:     `You keep all rights to your content. The game claims no ownership.`,
             extras: null
         };
+
+        const displayName = cfg.title || appName;
+        document.title = displayName + " — " + (page === "terms" ? "Terms of Use" : "Privacy Policy");
+        document.getElementById("nav-" + page).style.fontWeight = "bold";
+
+        const A = `<span class="app-name">${displayName}</span>`;
 
         // ─────────────────────────────────────────────
         // 两个页面模板
